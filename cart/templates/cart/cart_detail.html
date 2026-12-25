@@ -1,140 +1,150 @@
-{% extends '_base.html' %}
+﻿{% extends '_base.html' %}
+{% load static i18n humanize persian_translation_tags %}
 
-{% load static %}
-{% load i18n %}
-{% load crispy_forms_tags %}
-{% load comment_tags %}
-{% load persian_translation_tags %}
-{% load humanize %}
+{% block page_title %}سبد خرید | کدیار شاپ{% endblock %}
 
 {% block content %}
+<section class="page-hero">
+    <div class="container">
+        <div class="page-hero-card">
+            <div>
+                <nav class="breadcrumb" aria-label="مسیر صفحه">
+                    <a href="{% url 'home' %}">خانه</a>
+                    <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                    <span>سبد خرید</span>
+                </nav>
+                <h1>سبد خرید شما</h1>
+                <p class="page-hero-text">محصولات انتخاب‌شده را بررسی کنید، تعداد را ویرایش کنید و سفارش خود را نهایی سازید.</p>
+            </div>
+            <a class="btn btn-secondary btn-sm" href="{% url 'product_list' %}">
+                ادامه خرید
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+            </a>
+        </div>
+    </div>
+</section>
 
-    {% translate 'Cart' as header_name %}
-    {% include 'topheader.html' with header_name=header_name %}
-
-    <!-- Main Content Wrapper Start -->
-        <div class="main-content-wrapper">
-            <div class="page-content-inner ptb--80">
-                <div class="container">
-                    <div class="row">
-                        <div class="col-lg-8 mb-md--50">
-                            <div class="row no-gutters">
-                                <div class="col-12">
-                                    {% if cart %}
-                                        <div class="table-content table-responsive">
-                                            <table class="table text-center">
-                                                <thead>
-                                                    <tr>
-                                                        <th>&nbsp;</th>
-                                                        <th>عکس محصول</th>
-                                                        <th>نام محصول</th>
-                                                        <th>قیمت</th>
-                                                        <th>مقدار</th>
-                                                        <th>مجموع</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    {% for item in cart %}
-                                                        <tr>
-                                                            <td class="product-remove text-left">
-                                                                <a href="{% url 'cart:cart_remove' item.product_obj.id %}">
-                                                                    <i class="flaticon flaticon-cross"></i>
-                                                                </a>
-                                                            </td>
-                                                            <td class="product-thumbnail text-left">
-                                                                <img src="{{ item.product_obj.image.url }}">
-                                                            </td>
-                                                            <td class="product-name">
-                                                                <h3>
-                                                                    <a href="{{ item.product_obj.get_absolute_url }}">
-                                                                        {{ item.product_obj.title }}
-                                                                    </a>
-                                                                </h3>
-                                                            </td>
-                                                            <td class="product-price">
-                                                                <span class="product-price-wrapper">
-                                                                    <span class="money">{{ item.product_obj.price|intcomma:False|translate_number }} {% trans '$' %}</span>
-                                                                </span>
-                                                            </td>
-                                                            <td class="product-quantity">
-                                                                <form class="d-flex" method="POST" action="{% url 'cart:cart_add' item.product_obj.id %}">
-                                                                    {% csrf_token %}
-                                                                    <div class="quantity">
-                                                                        <input
-                                                                                type="number"
-                                                                                class="quantity-input"
-                                                                                name="quantity"
-                                                                                id="qty-1"
-                                                                                value="{{ item.quantity }}"
-                                                                                min="1"
-                                                                        >
-                                                                    </div>
-                                                                    {{ item.product_update_quantity_form.inplace }}
-                                                                    <button class="small" type="submit"><i class="fa fa-refresh"></i></button>
-                                                                </form>
-                                                            </td>
-                                                            <td class="product-total-price">
-                                                                <span class="product-price-wrapper">
-                                                                    <span class="money">{{ item.total_price|intcomma:False|translate_number }} {% trans '$' %}</span>
-                                                                </span>
-                                                            </td>
-                                                        </tr>
-                                                    {% endfor %}
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    {% else %}
-                                        <p>{% trans 'Cart is Empty! Please add some products to the cart' %}</p>
-                                        <a href="{% url 'product_list' %}">{% trans 'Go shopping' %}</a>
-                                    {% endif %}
-                                </div>
-                            </div>
-                            {% if not cart.is_empty %}
-                                <div class="row no-gutters border-top pt--20 mt--20">
-                                    <div class="col-sm-6 text-sm-right">
-                                        <form action="{% url 'cart:cart_clear' %}" method="POST">
-                                            {% csrf_token %}
-                                            <button type="submit" class="cart-form__btn">
-                                                {% translate 'Empty Cart' %}
-                                            </button>
-                                        </form>
-                                    </div>
-                                </div>
-                            {% endif %}
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="cart-collaterals">
-                                <div class="cart-totals">
-                                    <h5 class="font-size-14 font-bold mb--15">مجموع</h5>
-                                    <div class="cart-calculator">
-{#                                        <div class="cart-calculator__item">#}
-{#                                            <div class="cart-calculator__item--head">#}
-{#                                                <span>مجموع</span>#}
-{#                                            </div>#}
-{#                                            <div class="cart-calculator__item--value">#}
-{#                                                <span>۳۴۶,۰۰۰ تومان</span>#}
-{#                                            </div>#}
-{#                                        </div>#}
-                                        <div class="cart-calculator__item order-total">
-                                            <div class="cart-calculator__item--head">
-                                                <span>جمع کل</span>
-                                            </div>
-                                            <div class="cart-calculator__item--value">
-                                                <span class="product-price-wrapper">
-                                                    <span class="money">{{ cart.get_total_price|intcomma:False|translate_number }} {% translate '$' %}</span>
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <a href="{% url 'order_create' %}" class="btn btn-fullwidth btn-bg-red btn-color-white btn-hover-2">
-                                    {% translate 'Checkout' %}
-                                </a>
-                            </div>
+<section class="section-space section-space--top-sm">
+    <div class="container">
+        <div class="cart-layout">
+            <div class="cart-card">
+                {% if cart %}
+                    <div class="cart-card-head">
+                        <div>
+                            <h2>اقلام سبد خرید</h2>
+                            <p class="text-muted">تعداد {{ cart|length|translate_number }} محصول در سبد شما</p>
                         </div>
                     </div>
-                </div>
+
+                    <div class="cart-items">
+                        {% for item in cart %}
+                            <div class="cart-item">
+                                <a class="cart-item-media" href="{{ item.product_obj.get_absolute_url }}">
+                                    {% if item.product_obj.image %}
+                                        <img src="{{ item.product_obj.image.url }}" alt="{{ item.product_obj.title }}">
+                                    {% else %}
+                                        <span class="product-placeholder" aria-hidden="true">✦</span>
+                                    {% endif %}
+                                </a>
+
+                                <div class="cart-item-info">
+                                    <a class="cart-item-title" href="{{ item.product_obj.get_absolute_url }}">{{ item.product_obj.title }}</a>
+                                    <span class="cart-item-code">کد محصول: {{ item.product_obj.id|translate_number }}</span>
+                                    <span class="cart-item-unit">{{ item.product_obj.price|intcomma:False|translate_number }} {% trans '$' %} × {{ item.quantity|translate_number }}</span>
+                                </div>
+
+                                <div class="cart-item-qty">
+                                    <form class="inline-qty-form" method="post" action="{% url 'cart:cart_add' item.product_obj.id %}">
+                                        {% csrf_token %}
+                                        <div class="qty-stepper qty-stepper--sm" data-qty>
+                                            <button type="button" data-qty-step="-1" aria-label="کاهش تعداد">−</button>
+                                            <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="30" aria-label="تعداد {{ item.product_obj.title }}">
+                                            <button type="button" data-qty-step="1" aria-label="افزایش تعداد">+</button>
+                                        </div>
+                                        {{ item.product_update_quantity_form.inplace }}
+                                        <button class="btn btn-secondary btn-sm" type="submit">
+                                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                                            به‌روزرسانی
+                                        </button>
+                                    </form>
+                                </div>
+
+                                <div class="cart-item-total">
+                                    <strong>{{ item.total_price|intcomma:False|translate_number }} {% trans '$' %}</strong>
+                                </div>
+
+                                <a class="icon-btn icon-btn-sm cart-remove" href="{% url 'cart:cart_remove' item.product_obj.id %}" aria-label="حذف {{ item.product_obj.title }}">
+                                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>
+                                </a>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="cart-card-foot">
+                        <form action="{% url 'cart:cart_clear' %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-ghost btn-sm">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+                                {% trans 'Empty Cart' %}
+                            </button>
+                        </form>
+                        <a class="btn btn-secondary btn-sm" href="{% url 'product_list' %}">
+                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                            افزودن محصول بیشتر
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <span class="empty-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 002 1.6h7.9a2 2 0 002-1.6L21 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="17.5" cy="20" r="1.2"/></svg>
+                        </span>
+                        <h3>سبد خرید شما خالی است</h3>
+                        <p class="text-muted">می‌توانید از بین محصولات محبوب، گزینه موردنظر خود را انتخاب کنید.</p>
+                        <a class="btn btn-primary" href="{% url 'product_list' %}">
+                            {% trans 'Go shopping' %}
+                            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                        </a>
+                    </div>
+                {% endif %}
             </div>
+
+            <aside class="summary-card">
+                <h3>خلاصه سفارش</h3>
+                <div class="summary-rows">
+                    <div class="summary-row">
+                        <span>تعداد اقلام</span>
+                        <strong>{{ cart|length|translate_number }}</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>روش پرداخت</span>
+                        <strong>آنلاین (زرین‌پال)</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>هزینه ارسال</span>
+                        <strong>محاسبه در مرحله بعد</strong>
+                    </div>
+                    <div class="summary-row summary-row--total">
+                        <span>جمع کل</span>
+                        <span>{{ cart.get_total_price|intcomma:False|translate_number }} {% trans '$' %}</span>
+                    </div>
+                </div>
+                {% if cart %}
+                    <a href="{% url 'order_create' %}" class="btn btn-primary btn-block mt-3">
+                        {% trans 'Checkout' %}
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                    </a>
+                {% else %}
+                    <a href="{% url 'product_list' %}" class="btn btn-primary btn-block mt-3">
+                        مشاهده محصولات
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                    </a>
+                {% endif %}
+                <div class="summary-note">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+                    <span>پرداخت امن و ثبت سفارش در چند مرحله ساده.</span>
+                </div>
+            </aside>
         </div>
-    <!-- Main Content Wrapper Start -->
+    </div>
+</section>
 {% endblock %}

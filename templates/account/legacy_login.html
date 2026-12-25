@@ -1,0 +1,86 @@
+{% extends '_base.html' %}
+{% load i18n %}
+
+{% block page_title %}ورود کاربران قدیمی | کدیار شاپ{% endblock %}
+
+{% block content %}
+<section class="section-space auth-section">
+    <div class="container">
+        <div class="auth-layout">
+            <aside class="auth-aside">
+                <span class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>ویژه کاربران قدیمی</span>
+                <h2>ورود با حساب قبلی</h2>
+                <p>اگر قبلاً با ایمیل و گذرواژه ثبت‌نام کرده‌اید، از این بخش وارد شوید و سپس شماره موبایل خود را به حساب متصل کنید.</p>
+                <ul class="auth-benefits">
+                    <li>
+                        <span class="perk-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 011 1v17l-3-2-2 2-2-2-2 2-2-2-3 2V4a1 1 0 011-1z"/></svg></span>
+                        حفظ سفارش‌ها و اطلاعات قبلی حساب
+                    </li>
+                    <li>
+                        <span class="perk-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
+                        اتصال شماره موبایل با کد تأیید
+                    </li>
+                    <li>
+                        <span class="perk-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
+                        ورود سریع با موبایل در دفعات بعد
+                    </li>
+                </ul>
+                <div class="auth-aside-art" aria-hidden="true">
+                    <span class="art-circle art-circle--lg"></span>
+                    <span class="art-circle art-circle--sm"></span>
+                    <span class="art-star">✦</span>
+                </div>
+            </aside>
+
+            <div class="auth-card">
+                <div class="auth-card-head">
+                    <h1>ورود با ایمیل و گذرواژه</h1>
+                    <p class="auth-sub">مشخصات حساب قدیمی خود را وارد کنید.</p>
+                </div>
+
+                <div class="legacy-note">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+                    <span>این بخش فقط برای حساب‌های قدیمی است. پس از ورود، شماره موبایل خود را از بخش پروفایل متصل کنید تا از ورود با کد یک‌بارمصرف استفاده کنید.</span>
+                </div>
+
+                <form action="{% url 'legacy_login' %}" method="post" class="auth-form" novalidate>
+                    {% csrf_token %}
+                    {% if next %}
+                        <input type="hidden" name="next" value="{{ next }}">
+                    {% endif %}
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                    {% endif %}
+
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.identifier.id_for_label }}">{{ form.identifier.label }}</label>
+                        {{ form.identifier }}
+                        {{ form.identifier.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+                        <div class="password-field">
+                            {{ form.password }}
+                            <button type="button" class="password-toggle" data-password-toggle aria-label="نمایش یا مخفی کردن گذرواژه">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
+                            </button>
+                        </div>
+                        {{ form.password.errors }}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg>
+                        ورود به حساب
+                    </button>
+                </form>
+
+                <div class="auth-links">
+                    <a href="{% url 'account_login' %}">ورود با شماره موبایل</a>
+                    <a href="{% url 'account_reset_password' %}">گذرواژه را فراموش کرده‌اید؟</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

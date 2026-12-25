@@ -1,0 +1,177 @@
+{% extends '_base.html' %}
+{% load i18n humanize persian_translation_tags jalali_tags %}
+
+{% block page_title %}داشبورد من | کدیار شاپ{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <div class="page-hero-card">
+            <div>
+                <nav class="breadcrumb" aria-label="مسیر صفحه">
+                    <a href="{% url 'home' %}">خانه</a>
+                    <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                    <span>داشبورد من</span>
+                </nav>
+                <h1>سلام {{ user.display_name }} عزیز!</h1>
+                <p class="page-hero-text">خلاصه‌ای از فعالیت‌ها و سفارش‌های شما در کدیار شاپ.</p>
+            </div>
+            <a class="btn btn-secondary btn-sm" href="{% url 'product_list' %}">
+                ادامه خرید
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="section-space section-space--top-sm">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-icon stat-icon--primary" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 011 1v17l-3-2-2 2-2-2-2 2-2-2-3 2V4a1 1 0 011-1z"/><path d="M9 8h6M9 12h6"/></svg>
+                </span>
+                <div>
+                    <strong class="stat-value">{{ orders_count|translate_number }}</strong>
+                    <span class="stat-label">کل سفارش‌ها</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon stat-icon--success" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg>
+                </span>
+                <div>
+                    <strong class="stat-value">{{ paid_count|translate_number }}</strong>
+                    <span class="stat-label">سفارش پرداخت‌شده</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon stat-icon--warning" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+                </span>
+                <div>
+                    <strong class="stat-value">{{ pending_count|translate_number }}</strong>
+                    <span class="stat-label">در انتظار پرداخت</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon stat-icon--pink" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                </span>
+                <div>
+                    <strong class="stat-value" data-wishlist-count>۰</strong>
+                    <span class="stat-label">علاقه‌مندی‌ها</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="panel-card">
+                <div class="panel-head">
+                    <h2 class="panel-title">آخرین سفارش‌ها</h2>
+                    <a class="link-more" href="{% url 'order_list' %}">مشاهده همه
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                    </a>
+                </div>
+
+                {% if recent_orders %}
+                    <div class="order-list order-list--compact">
+                        {% for order in recent_orders %}
+                            <article class="order-card">
+                                <div class="order-card-head">
+                                    <div class="order-card-title">
+                                        <span class="order-icon" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 011 1v17l-3-2-2 2-2-2-2 2-2-2-3 2V4a1 1 0 011-1z"/></svg>
+                                        </span>
+                                        <div>
+                                            <strong>سفارش شماره {{ order.id|translate_number }}</strong>
+                                            <span class="order-date">{{ order.datetime_created|to_jalali:'%Y %B %d'|translate_number }}</span>
+                                        </div>
+                                    </div>
+                                    <span class="status-badge {% if order.is_paid %}status-paid{% else %}status-pending{% endif %}">
+                                        {% if order.is_paid %}پرداخت‌شده{% else %}در انتظار پرداخت{% endif %}
+                                    </span>
+                                </div>
+                                <div class="order-card-body">
+                                    <div class="order-meta">
+                                        <span>مبلغ: <strong>{{ order.get_total_price|intcomma:False|translate_number }} {% trans '$' %}</strong></span>
+                                    </div>
+                                    <a class="btn btn-secondary btn-sm" href="{% url 'order_detail' order.id %}">
+                                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
+                                        جزئیات
+                                    </a>
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-inline empty-inline--pad">
+                        <strong>هنوز سفارشی ثبت نکرده‌اید.</strong>
+                        <span class="text-muted">با مشاهده محصولات فروشگاه اولین سفارش خود را ثبت کنید.</span>
+                        <a class="btn btn-primary btn-sm mt-2" href="{% url 'product_list' %}">
+                            مشاهده محصولات
+                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+
+            <aside class="panel-card profile-brief">
+                <div class="profile-brief-head">
+                    <span class="avatar-lg" aria-hidden="true">{{ user.avatar_initial }}</span>
+                    <div>
+                        <h2>{{ user.display_name }}</h2>
+                        <span class="text-muted">{% firstof user.phone_display user.email "—" %}</span>
+                    </div>
+                </div>
+
+                <div class="info-rows">
+                    <div class="info-row">
+                        <span>نام کاربری</span>
+                        <strong>{{ user.username|default:'—' }}</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>شماره موبایل</span>
+                        <strong>{% if user.phone_number %}<bdi dir="ltr">{{ user.phone_display }}</bdi>{% else %}متصل نشده{% endif %}</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>عضو از</span>
+                        <strong>{{ user.date_joined|to_jalali:'%Y %B %d'|translate_number }}</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>مجموع خرید</span>
+                        <strong>{{ total_spent|intcomma:False|translate_number }} {% trans '$' %}</strong>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <a class="quick-action" href="{% url 'user_profile' %}">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+                        ویرایش پروفایل
+                    </a>
+                    <a class="quick-action" href="{% url 'phone_link' %}">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+                        {% if user.phone_number %}تغییر شماره موبایل{% else %}اتصال شماره موبایل{% endif %}
+                    </a>
+                    <a class="quick-action" href="{% url 'user_sessions' %}">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+                        نشست‌های فعال
+                    </a>
+                    <a class="quick-action" href="{% url 'account_change_password' %}">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+                        تغییر گذرواژه
+                    </a>
+                    <a class="quick-action" href="{% url 'wishlist' %}">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                        علاقه‌مندی‌ها
+                    </a>
+                    <a class="quick-action" href="{% url 'cart:cart_detail' %}">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 002 1.6h7.9a2 2 0 002-1.6L21 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="17.5" cy="20" r="1.2"/></svg>
+                        سبد خرید
+                    </a>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}

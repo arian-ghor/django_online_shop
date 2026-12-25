@@ -1,17 +1,82 @@
-{% extends '_base.html' %}
+﻿{% extends '_base.html' %}
+{% load i18n %}
 
-{% load crispy_forms_tags %}
-
-{% block page_title %}
-    Login
-{% endblock %}
+{% block page_title %}ورود | کدیار شاپ{% endblock %}
 
 {% block content %}
-    <h1>Log In</h1>
+<section class="section-space auth-section">
+    <div class="container">
+        <div class="auth-layout">
+            <aside class="auth-aside">
+                <span class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>حساب کاربری کدیار</span>
+                <h2>به کدیار شاپ خوش آمدید</h2>
+                <p>با ورود به حساب کاربری، سفارش‌های خود را پیگیری کنید، علاقه‌مندی‌ها را ذخیره کنید و خرید سریع‌تری داشته باشید.</p>
+                <ul class="auth-benefits">
+                    <li>
+                        <span class="perk-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 011 1v17l-3-2-2 2-2-2-2 2-2-2-3 2V4a1 1 0 011-1z"/></svg></span>
+                        پیگیری آسان سفارش‌ها و وضعیت پرداخت
+                    </li>
+                    <li>
+                        <span class="perk-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span>
+                        ذخیره محصولات محبوب در لیست علاقه‌مندی‌ها
+                    </li>
+                    <li>
+                        <span class="perk-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
+                        ثبت سریع‌تر سفارش با اطلاعات ذخیره‌شده
+                    </li>
+                </ul>
+                <div class="auth-aside-art" aria-hidden="true">
+                    <span class="art-circle art-circle--lg"></span>
+                    <span class="art-circle art-circle--sm"></span>
+                    <span class="art-star">✦</span>
+                </div>
+            </aside>
 
-    <form action="" method="post">
-        {% csrf_token %}
-        {{ form|crispy }}
-        <input type="submit" value="Log In">
-    </form>
+            <div class="auth-card">
+                <div class="auth-card-head">
+                    <h1>ورود به حساب</h1>
+                    <p class="auth-sub">خوش آمدید! برای ادامه خرید وارد حساب خود شوید.</p>
+                </div>
+
+                <form action="{% url 'account_login' %}" method="post" class="auth-form">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                    {% endif %}
+
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.login.id_for_label }}">{{ form.login.label }}</label>
+                        {{ form.login }}
+                        {{ form.login.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+                        <div class="password-field">
+                            {{ form.password }}
+                            <button type="button" class="password-toggle" data-password-toggle aria-label="نمایش یا مخفی کردن گذرواژه">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
+                            </button>
+                        </div>
+                        {{ form.password.errors }}
+                    </div>
+
+                    {% if redirect_field_value %}
+                        <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg>
+                        ورود به حساب
+                    </button>
+                </form>
+
+                <div class="auth-links">
+                    <a href="{% url 'account_reset_password' %}">رمز عبور را فراموش کرده‌اید؟</a>
+                    <span>حساب ندارید؟ <a href="{% url 'account_signup' %}">ثبت‌نام کنید</a></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 {% endblock %}

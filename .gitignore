@@ -1,5 +1,9 @@
 venv/
+.venv/
 db.sqlite3
 .idea/
 staticfiles/
 .env
+__pycache__/
+*.py[cod]
+*.backup

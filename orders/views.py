@@ -1,11 +1,12 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils.translation import gettext as _
 
 from cart.cart import Cart
 from .forms import OrderForm
-from .models import OrderItem
+from .models import Order, OrderItem
+
 
 @login_required
 def order_create_view(request):
@@ -45,3 +46,23 @@ def order_create_view(request):
     return render(request, 'orders/order_create.html', {
         'form': order_form,
     })
+
+
+@login_required
+def order_list_view(request):
+    orders = (
+        Order.objects.filter(user=request.user)
+        .prefetch_related('items__product')
+        .order_by('-datetime_created')
+    )
+    return render(request, 'orders/order_list.html', {'orders': orders})
+
+
+@login_required
+def order_detail_view(request, order_id):
+    order = get_object_or_404(
+        Order.objects.prefetch_related('items__product'),
+        id=order_id,
+        user=request.user,
+    )
+    return render(request, 'orders/order_detail.html', {'order': order})

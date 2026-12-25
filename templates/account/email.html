@@ -1,0 +1,97 @@
+{% extends '_base.html' %}
+{% load i18n %}
+
+{% block page_title %}آدرس‌های ایمیل | کدیار شاپ{% endblock %}
+
+{% block content %}
+<section class="section-space auth-section">
+    <div class="container">
+        <div class="manage-card">
+            <div class="auth-card-head">
+                <nav class="breadcrumb" aria-label="مسیر صفحه">
+                    <a href="{% url 'home' %}">خانه</a>
+                    <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                    <a href="{% url 'user_dashboard' %}">داشبورد</a>
+                    <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                    <span>آدرس‌های ایمیل</span>
+                </nav>
+                <span class="eyebrow">مدیریت حساب</span>
+                <h1>آدرس‌های ایمیل</h1>
+                <p class="auth-sub">ایمیل‌های متصل به حساب خود را مدیریت کنید، ایمیل اصلی را انتخاب کنید یا ایمیل جدیدی اضافه کنید.</p>
+            </div>
+
+            {% if emailaddresses %}
+                <form method="post" action="{% url 'account_email' %}" class="auth-form">
+                    {% csrf_token %}
+                    <div class="email-address-list">
+                        {% for radio in emailaddress_radios %}
+                            {% with emailaddress=radio.emailaddress %}
+                                <label class="email-address-item" for="{{ radio.id }}">
+                                    <input type="radio" name="email" value="{{ emailaddress.email }}" id="{{ radio.id }}" {% if radio.checked %}checked{% endif %}>
+                                    <span class="email-address-text">{{ emailaddress.email }}</span>
+                                    <span class="email-badges">
+                                        {% if emailaddress.verified %}
+                                            <span class="status-badge status-paid">تأییدشده</span>
+                                        {% else %}
+                                            <span class="status-badge status-pending">تأییدنشده</span>
+                                        {% endif %}
+                                        {% if emailaddress.primary %}
+                                            <span class="status-badge status-primary">اصلی</span>
+                                        {% endif %}
+                                    </span>
+                                </label>
+                            {% endwith %}
+                        {% endfor %}
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" name="action_primary" class="btn btn-secondary btn-sm">
+                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                            انتخاب به‌عنوان اصلی
+                        </button>
+                        <button type="submit" name="action_send" class="btn btn-secondary btn-sm">
+                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                            ارسال مجدد تأیید
+                        </button>
+                        <button type="submit" name="action_remove" class="btn btn-ghost btn-sm">
+                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+                            حذف
+                        </button>
+                    </div>
+                </form>
+            {% else %}
+                <div class="empty-inline">
+                    <strong>هنوز آدرس ایمیلی به حساب شما متصل نیست.</strong>
+                </div>
+            {% endif %}
+
+            {% if can_add_email %}
+                <div class="comment-section">
+                    <h3>افزودن آدرس ایمیل</h3>
+                    <form method="post" action="{% url 'account_email' %}" class="auth-form">
+                        {% csrf_token %}
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                        {% endif %}
+                        {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+                        <div class="form-group">
+                            <label class="form-label" for="{{ form.email.id_for_label }}">ایمیل جدید</label>
+                            {{ form.email }}
+                            {{ form.email.errors }}
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" name="action_add" class="btn btn-primary">
+                                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                                افزودن ایمیل
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            {% endif %}
+
+            <div class="auth-links">
+                <a href="{% url 'user_dashboard' %}">بازگشت به داشبورد</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

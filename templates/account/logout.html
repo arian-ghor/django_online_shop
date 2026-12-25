@@ -1,14 +1,33 @@
-{% extends '_base.html' %}
+﻿{% extends '_base.html' %}
+{% load i18n %}
 
-{% block page_title %}
-    Logout
-{% endblock %}
+{% block page_title %}خروج | کدیار شاپ{% endblock %}
 
 {% block content %}
-    <h1>Log Out</h1>
-    <h2>Are you sure you want to logout?</h2>
-    <form action="" method="post">
-        {% csrf_token %}
-        <input type="submit" value="Are you sure?">
-    </form>
+<section class="section-space auth-section">
+    <div class="container">
+        <div class="auth-layout auth-layout--single">
+            <div class="auth-card auth-card--center">
+                <span class="empty-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+                </span>
+                <h1>خروج از حساب</h1>
+                <p class="auth-sub">آیا مطمئن هستید که می‌خواهید از حساب خود خارج شوید؟</p>
+                <form action="{% url 'account_logout' %}" method="post" class="auth-form">
+                    {% csrf_token %}
+                    <div class="form-actions form-actions--center">
+                        <button type="submit" class="btn btn-primary">
+                            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+                            بله، خارج می‌شوم
+                        </button>
+                        <a href="{% url 'home' %}" class="btn btn-secondary">
+                            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                            انصراف
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
 {% endblock %}

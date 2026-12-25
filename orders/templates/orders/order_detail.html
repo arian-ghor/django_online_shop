@@ -1,0 +1,81 @@
+{% extends '_base.html' %}
+{% load i18n humanize persian_translation_tags jalali_tags %}
+
+{% block page_title %}سفارش {{ order.id }} | کدیار شاپ{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <div class="page-hero-card">
+            <div>
+                <nav class="breadcrumb" aria-label="مسیر صفحه">
+                    <a href="{% url 'home' %}">خانه</a>
+                    <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                    <a href="{% url 'user_dashboard' %}">داشبورد</a>
+                    <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                    <a href="{% url 'order_list' %}">سفارش‌های من</a>
+                    <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                    <span>سفارش {{ order.id|translate_number }}</span>
+                </nav>
+                <h1>جزئیات سفارش شماره {{ order.id|translate_number }}</h1>
+                <p class="page-hero-text">ثبت‌شده در {{ order.datetime_created|to_jalali:'%Y %B %d'|translate_number }}</p>
+            </div>
+            <span class="status-badge {% if order.is_paid %}status-paid{% else %}status-pending{% endif %}">
+                {% if order.is_paid %}پرداخت‌شده{% else %}در انتظار پرداخت{% endif %}
+            </span>
+        </div>
+    </div>
+</section>
+
+<section class="section-space section-space--top-sm">
+    <div class="container">
+        <div class="cart-layout">
+            <div class="panel-card">
+                <div class="panel-head">
+                    <h2 class="panel-title">اقلام سفارش</h2>
+                </div>
+                <div class="order-items">
+                    {% for item in order.items.all %}
+                        <div class="order-item-row">
+                            <a class="cart-item-media" href="{{ item.product.get_absolute_url }}">
+                                {% if item.product.image %}
+                                    <img src="{{ item.product.image.url }}" alt="{{ item.product.title }}">
+                                {% else %}
+                                    <span class="product-placeholder" aria-hidden="true">✦</span>
+                                {% endif %}
+                            </a>
+                            <div class="order-item-info">
+                                <a class="cart-item-title" href="{{ item.product.get_absolute_url }}">{{ item.product.title }}</a>
+                                <span class="cart-item-code">تعداد: {{ item.quantity|translate_number }} × {{ item.price|intcomma:False|translate_number }} {% trans '$' %}</span>
+                            </div>
+                            <strong class="order-item-total">{{ item.quantity|multiply:item.price|intcomma:False|translate_number }} {% trans '$' %}</strong>
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="summary-rows mt-3">
+                    <div class="summary-row summary-row--total">
+                        <span>مبلغ کل سفارش</span>
+                        <span>{{ order.get_total_price|intcomma:False|translate_number }} {% trans '$' %}</span>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="summary-card">
+                <h3>اطلاعات ارسال</h3>
+                <div class="info-rows">
+                    <div class="info-row"><span>نام گیرنده</span><strong>{{ order.first_name }} {{ order.last_name }}</strong></div>
+                    <div class="info-row"><span>شماره تماس</span><strong>{{ order.phone_number|translate_number }}</strong></div>
+                    <div class="info-row"><span>آدرس</span><strong class="info-strong-block">{{ order.address }}</strong></div>
+                    {% if order.order_notes %}
+                        <div class="info-row"><span>یادداشت</span><strong class="info-strong-block">{{ order.order_notes }}</strong></div>
+                    {% endif %}
+                </div>
+                <a class="btn btn-secondary btn-block mt-3" href="{% url 'order_list' %}">
+                    بازگشت به سفارش‌ها
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,46 +1,66 @@
-{% load i18n %}
+﻿{% load i18n persian_translation_tags humanize %}
+<aside class="drawer cart-drawer" id="miniCart" aria-hidden="true" aria-label="سبد خرید">
+    <div class="drawer-header">
+        <div>
+            <span class="eyebrow">سبد خرید</span>
+            <h3>اقلام انتخابی شما</h3>
+        </div>
+        <button type="button" class="icon-btn" data-drawer-close aria-label="بستن سبد خرید">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+    </div>
 
-<!-- Mini Cart Start -->
-<aside class="mini-cart" id="miniCart">
-    <div class="mini-cart-wrapper">
-        <a href="" class="btn-close"><i class="flaticon flaticon-cross"></i></a>
-        <div class="mini-cart-inner">
-            <h3 class="mini-cart__heading mb--40 mb-lg--30 text-right">{% translate 'Cart' %}</h3>
-            <div class="mini-cart__content">
-                <ul class="mini-cart__list text-right">
-                    {% for item in cart %}
-                        <li class="mini-cart__product d-flex justify-content-between">
-                            <div class="mini-cart__product__image">
-                                <a href="#">
-                                    <img src="assets/img/products/prod-1-100x100.jpg">
-                                </a>
-                            </div>
-                            <div class="mini-cart__product__content pt-2">
-                                <span class="mini-cart__product__title d-flex flex-row justify-content-between">
-                                    <a href="#">{{ item.product_obj.title }}</a>
-                                    <a href="#" class="">
-                                        &#10060;
-                                    </a>
-                                </span>
-                                <span class="mini-cart__product__quantity">
-                                    <span>{{ item.product_obj.price }}</span> &#215; <span>{{ item.quantity }}</span>
-                                </span>
-                            </div>
-                        </li>
-                    {% endfor %}
-                </ul>
-                <div class="mini-cart__total">
-                    <span>{% translate 'Total' %}</span>
-                    <span class="ammount">{{ cart.get_total_price }} {% translate '$' %}</span>
-                </div>
-                <div class="mini-cart__buttons">
-                    <a href="{% url 'cart:cart_detail' %}" class="btn btn-fullwidth btn-bg-sand mb--20">{% translate 'Go to cart' %}</a>
-                    {% if not cart.is_empty %}
-                        <a href="{% url 'order_create' %}" class="btn btn-fullwidth btn-bg-sand">{% translate 'Checkout' %}</a>
-                    {% endif %}
-                </div>
+    <div class="drawer-body">
+        {% if cart %}
+            <ul class="mini-cart-list">
+                {% for item in cart %}
+                    <li class="mini-cart-item">
+                        <a class="mini-cart-media" href="{{ item.product_obj.get_absolute_url }}">
+                            {% if item.product_obj.image %}
+                                <img src="{{ item.product_obj.image.url }}" alt="{{ item.product_obj.title }}">
+                            {% else %}
+                                <span class="product-placeholder" aria-hidden="true">✦</span>
+                            {% endif %}
+                        </a>
+                        <div class="mini-cart-info">
+                            <a class="mini-cart-title" href="{{ item.product_obj.get_absolute_url }}">{{ item.product_obj.title }}</a>
+                            <span class="mini-cart-meta">{{ item.quantity|translate_number }} × {{ item.product_obj.price|intcomma:False|translate_number }} {% trans '$' %}</span>
+                            <span class="mini-cart-price">{{ item.total_price|intcomma:False|translate_number }} {% trans '$' %}</span>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="drawer-empty">
+                <span class="empty-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 002 1.6h7.9a2 2 0 002-1.6L21 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="17.5" cy="20" r="1.2"/></svg>
+                </span>
+                <h4>سبد خرید شما خالی است</h4>
+                <p class="text-muted">از میان محصولات محبوب، انتخاب خود را به سبد اضافه کنید.</p>
+                <a class="btn btn-primary btn-sm" href="{% url 'product_list' %}">
+                    شروع خرید
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if cart %}
+        <div class="drawer-footer">
+            <div class="mini-cart-total">
+                <span>جمع کل</span>
+                <strong>{{ cart.get_total_price|intcomma:False|translate_number }} {% trans '$' %}</strong>
+            </div>
+            <div class="mini-cart-actions">
+                <a class="btn btn-secondary btn-sm" href="{% url 'cart:cart_detail' %}">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 002 1.6h7.9a2 2 0 002-1.6L21 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="17.5" cy="20" r="1.2"/></svg>
+                    مشاهده سبد
+                </a>
+                <a class="btn btn-primary btn-sm" href="{% url 'order_create' %}">
+                    {% trans 'Checkout' %}
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                </a>
             </div>
         </div>
-    </div>
+    {% endif %}
 </aside>
-<!-- Mini Cart End -->

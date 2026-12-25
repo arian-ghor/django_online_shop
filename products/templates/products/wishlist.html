@@ -1,0 +1,50 @@
+{% extends '_base.html' %}
+{% load i18n humanize persian_translation_tags %}
+
+{% block page_title %}علاقه‌مندی‌ها | کدیار شاپ{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <div class="page-hero-card">
+            <div>
+                <nav class="breadcrumb" aria-label="مسیر صفحه">
+                    <a href="{% url 'home' %}">خانه</a>
+                    <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                    <span>علاقه‌مندی‌ها</span>
+                </nav>
+                <h1>لیست علاقه‌مندی‌های من</h1>
+                <p class="page-hero-text">محصولاتی که دوست دارید را اینجا نگه دارید و هر زمان خواستید به سبد خرید اضافه کنید.</p>
+            </div>
+            <div class="page-hero-stats">
+                <div class="mini-stat">
+                    <strong data-wishlist-count>۰</strong>
+                    <span>محصول ذخیره‌شده</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-space section-space--top-sm">
+    <div class="container" data-wishlist-page>
+        <div class="products-grid wishlist-grid" data-wishlist-grid>
+            {% for product in products %}
+                {% include 'products/_product_card.html' with product=product %}
+            {% endfor %}
+        </div>
+
+        <div class="empty-state" data-wishlist-empty hidden>
+            <span class="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </span>
+            <h3>هنوز محصولی به علاقه‌مندی‌ها اضافه نکرده‌اید</h3>
+            <p class="text-muted">با زدن آیکون قلب روی کارت محصولات، آن‌ها را در این لیست ذخیره کنید.</p>
+            <a class="btn btn-primary btn-sm" href="{% url 'product_list' %}">
+                مشاهده محصولات
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,9 +1,272 @@
-{% extends '_base.html' %}
+﻿{% extends '_base.html' %}
+{% load static i18n humanize persian_translation_tags %}
 
-{% block page_title %}
-Home Page
-{% endblock %}
+{% block page_title %}خانه | کدیار شاپ{% endblock %}
 
 {% block content %}
-<h1>Home Page</h1>
+<section class="hero">
+    <div class="container">
+        <div class="hero-grid">
+            <div class="hero-content" data-reveal>
+                <span class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>کالکشن تازه و منتخب کدیار</span>
+                <h1 class="hero-title">خریدی <span class="gradient-text">آرام، زیبا</span> و دلنشین</h1>
+                <p class="hero-text">در کدیار شاپ محصولات محبوب و کاربردی را در فضایی ساده، شفاف و مدرن پیدا کنید؛ از انتخاب تا پرداخت، همه‌چیز روان و مطمئن طراحی شده است.</p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary btn-lg" href="{% url 'product_list' %}">
+                        مشاهده محصولات
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                    </a>
+                    <a class="btn btn-secondary btn-lg" href="{% url 'product_list' %}?discount=1">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2 2.5 5 4.5 5 8a5 5 0 01-10 0c0-1.5.6-2.8 1.6-3.8.2 1.4 1 2.3 2 2.7C10.6 7.6 10.4 5 12 3z"/></svg>
+                        پیشنهادهای ویژه
+                    </a>
+                </div>
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <strong>{{ total_products|translate_number }}+</strong>
+                        <span>محصول منتخب</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong>{{ categories|length|translate_number }}</strong>
+                        <span>دسته‌بندی متنوع</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong>۱۰۰٪</strong>
+                        <span>پرداخت امن</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-visual" data-reveal>
+                <span class="float-chip chip-a">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+                    پرداخت امن
+                </span>
+                <span class="float-chip chip-b">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M12 3l2.6 5.6L20.5 9l-4.4 4.2 1.1 6-5.2-2.9L6.8 19l1.1-6L3.5 9l5.9-.4L12 3z"/></svg>
+                    انتخاب محبوب
+                </span>
+
+                <div class="hero-product-card">
+                    <div class="hero-product-media">
+                        {% if hero_product and hero_product.image %}
+                            <img src="{{ hero_product.image.url }}" alt="{{ hero_product.title }}">
+                        {% else %}
+                            <span class="product-placeholder" aria-hidden="true">✦</span>
+                        {% endif %}
+                        {% if hero_product and hero_product.discount_percent %}
+                            <span class="badge badge-sale hero-badge">٪{{ hero_product.discount_percent|translate_number }} تخفیف</span>
+                        {% endif %}
+                    </div>
+                    <div class="hero-product-info">
+                        <span class="product-category">{{ hero_product.category_name|default:'منتخب کدیار' }}</span>
+                        <h3>{{ hero_product.title|default:'زیبایی در جزئیات' }}</h3>
+                        <div class="hero-product-foot">
+                            {% if hero_product %}
+                                <span class="product-price">{{ hero_product.price|intcomma:False|translate_number }} <span class="currency">{% trans '$' %}</span></span>
+                                <a class="btn btn-primary btn-sm" href="{{ hero_product.get_absolute_url }}">
+                                    مشاهده محصول
+                                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                                </a>
+                            {% else %}
+                                <span class="text-muted">به‌زودی محصولات جدید</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="features-section">
+    <div class="container">
+        <div class="features-grid">
+            <div class="feature-card" data-reveal>
+                <span class="feature-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/></svg>
+                </span>
+                <h3>ارسال سریع و مطمئن</h3>
+                <p>سفارش شما با بسته‌بندی ایمن و روند شفاف به دستتان می‌رسد.</p>
+            </div>
+            <div class="feature-card" data-reveal>
+                <span class="feature-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+                </span>
+                <h3>پرداخت امن آنلاین</h3>
+                <p>پرداخت از طریق درگاه امن زرین‌پال و بدون نگرانی انجام می‌شود.</p>
+            </div>
+            <div class="feature-card" data-reveal>
+                <span class="feature-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6L20.5 9l-4.4 4.2 1.1 6-5.2-2.9L6.8 19l1.1-6L3.5 9l5.9-.4L12 3z"/></svg>
+                </span>
+                <h3>انتخاب‌های منتخب</h3>
+                <p>محصولات کاربردی و باکیفیت که با دقت برای فروشگاه انتخاب شده‌اند.</p>
+            </div>
+            <div class="feature-card" data-reveal>
+                <span class="feature-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a4 4 0 01-4 4H8l-5 3V7a4 4 0 014-4h10a4 4 0 014 4z"/></svg>
+                </span>
+                <h3>پشتیبانی مسیر خرید</h3>
+                <p>از انتخاب محصول تا ثبت سفارش، همه مراحل ساده و قابل پیگیری است.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-space">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <span class="section-eyebrow">دسته‌بندی‌ها</span>
+                <h2 class="section-title">خرید بر اساس دسته‌بندی</h2>
+                <p class="section-subtitle">دسته موردنظر خود را انتخاب کنید و محصولات مرتبط را سریع‌تر پیدا کنید.</p>
+            </div>
+            <a class="btn btn-secondary btn-sm" href="{% url 'product_list' %}">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+                همه محصولات
+            </a>
+        </div>
+
+        <div class="categories-grid">
+            {% for category in categories %}
+                {% if category.count %}
+                    <a class="category-card" href="{% url 'product_list' %}?category={{ category.slug }}" data-reveal>
+                        <span class="category-icon" aria-hidden="true">
+                            {% if category.slug == 'shoes' %}
+                                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16c0-2 1-4 3-4l4-6 3 3c2 2 4 3 6 3h2a2 2 0 012 2v2H3z"/><path d="M7 16v-2M11 16v-2"/></svg>
+                            {% elif category.slug == 'clothing' %}
+                                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l-4 3 2 5 2-1v9h8v-9l2 1 2-5-4-3a4 4 0 01-8 0z"/></svg>
+                            {% elif category.slug == 'bags' %}
+                                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14l1 11H4L5 9z"/><path d="M9 9V7a3 3 0 016 0v2"/></svg>
+                            {% elif category.slug == 'accessories' %}
+                                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 9v3l2 1M9 3h6M12 7V3M12 17v4M9 21h6"/></svg>
+                            {% elif category.slug == 'digital' %}
+                                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0116 0"/><rect x="3" y="13" width="4" height="7" rx="2"/><rect x="17" y="13" width="4" height="7" rx="2"/></svg>
+                            {% else %}
+                                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4v-9z"/><path d="M9 20v-6h6v6"/></svg>
+                            {% endif %}
+                        </span>
+                        <strong class="category-name">{{ category.name }}</strong>
+                        <span class="category-count">{{ category.count|translate_number }} محصول</span>
+                    </a>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% if special_offers %}
+<section class="section-space section-space--tight-top">
+    <div class="container">
+        <div class="offers-shell" data-reveal>
+            <div class="offers-head">
+                <div>
+                    <span class="section-eyebrow">پیشنهاد شگفت‌انگیز</span>
+                    <h2 class="section-title">تخفیف‌های ویژه امروز</h2>
+                    <p class="section-subtitle">محصولات منتخب با تخفیف‌های محدود؛ فرصت را از دست ندهید.</p>
+                </div>
+                <div class="offers-side">
+                    <div class="countdown" data-countdown aria-label="زمان باقی‌مانده تا پایان روز">
+                        <div class="countdown-unit"><strong data-countdown-unit="hours">۰۰</strong><span>ساعت</span></div>
+                        <span class="countdown-sep" aria-hidden="true">:</span>
+                        <div class="countdown-unit"><strong data-countdown-unit="minutes">۰۰</strong><span>دقیقه</span></div>
+                        <span class="countdown-sep" aria-hidden="true">:</span>
+                        <div class="countdown-unit"><strong data-countdown-unit="seconds">۰۰</strong><span>ثانیه</span></div>
+                    </div>
+                    <a class="link-more" href="{% url 'product_list' %}?discount=1">همه تخفیف‌ها
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                    </a>
+                </div>
+            </div>
+            <div class="products-grid">
+                {% for product in special_offers %}
+                    {% include 'products/_product_card.html' with product=product %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="section-space">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <span class="section-eyebrow">جدیدترین‌ها</span>
+                <h2 class="section-title">تازه‌های فروشگاه</h2>
+                <p class="section-subtitle">جدیدترین محصولاتی که به کالکشن کدیار اضافه شده‌اند.</p>
+            </div>
+            <a class="btn btn-secondary btn-sm" href="{% url 'product_list' %}?sort=newest">
+                مشاهده همه
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+            </a>
+        </div>
+
+        <div class="products-grid">
+            {% for product in new_products %}
+                {% include 'products/_product_card.html' with product=product %}
+            {% empty %}
+                <div class="empty-state" style="grid-column: 1 / -1;">
+                    <span class="empty-icon" aria-hidden="true">✦</span>
+                    <h3>هنوز محصولی فعال نیست</h3>
+                    <p class="text-muted">به‌زودی محصولات جدید اینجا نمایش داده می‌شوند.</p>
+                    <a class="btn btn-primary btn-sm" href="{% url 'product_list' %}">
+                        رفتن به فروشگاه
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="promo-section">
+    <div class="container">
+        <div class="promo-grid">
+            <div class="promo-banner promo-banner--primary" data-reveal>
+                <div>
+                    <span class="promo-kicker">کالکشن جدید</span>
+                    <h3 class="promo-title">انتخاب‌های تازه برای استایل روزمره</h3>
+                    <p class="promo-text">محصولات جدید کدیار با کیفیت منتخب و طراحی کاربردی آماده سفارش هستند.</p>
+                </div>
+                <a class="promo-link" href="{% url 'product_list' %}?sort=newest">دیدن جدیدترین‌ها
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                </a>
+            </div>
+            <div class="promo-banner promo-banner--soft" data-reveal>
+                <div>
+                    <span class="promo-kicker">تخفیف پایان فصل</span>
+                    <h3 class="promo-title">تا ۲۰٪ تخفیف روی محصولات منتخب</h3>
+                    <p class="promo-text">محصولات محبوب را با قیمت ویژه تهیه کنید؛ پیشنهادها محدود هستند.</p>
+                </div>
+                <a class="promo-link" href="{% url 'product_list' %}?discount=1">خرید با تخفیف
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-space">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <span class="section-eyebrow">محبوب‌ترین‌ها</span>
+                <h2 class="section-title">پرفروش‌ترین محصولات</h2>
+                <p class="section-subtitle">انتخاب‌های محبوب مشتریان کدیار که بیشترین توجه را جلب کرده‌اند.</p>
+            </div>
+            <a class="btn btn-secondary btn-sm" href="{% url 'product_list' %}?sort=rating">
+                مشاهده همه
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+            </a>
+        </div>
+
+        <div class="products-grid">
+            {% for product in best_sellers|slice:":4" %}
+                {% include 'products/_product_card.html' with product=product %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
 {% endblock %}

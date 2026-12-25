@@ -1,336 +1,254 @@
-{% extends '_base.html' %}
+﻿{% extends '_base.html' %}
+{% load static i18n comment_tags jalali_tags humanize persian_translation_tags %}
 
-{% load static %}
-{% load i18n %}
-{% load crispy_forms_tags %}
-{% load comment_tags %}
-{% load jalali_tags %}
-{% load humanize %}
-
-{% load persian_translation_tags %}
+{% block page_title %}{{ product.title }} | کدیار شاپ{% endblock %}
 
 {% block content %}
-    <!-- Main Wrapper Start -->
-    <div class="wrapper">
-        {% include 'topheader.html' with header_name=product.title %}
-
-        <!-- Main Content Wrapper Start -->
-        <div class="main-content-wrapper">
-            <div class="page-content-inner ptb--80">
-                <div class="container">
-                    <div class="row no-gutters mb--80">
-                        <div class="col-12 col-sm-4 product-main-image d-flex align-content-center">
-                            {% if product.image %}
-                                <img class="m-auto" style="max-height: 400px;" src="{{ product.image.url }}" alt="">
-                            {% endif %}
-                        </div>
-                        <div class="col-12 col-sm-8 product-main-details mt-md--50">
-                            <div class="product-summary pl-lg--30 pl-md--0 text-right p-4">
-                                <h3 class="product-title mb--20">{{ product.title }}</h3>
-                                <p class="product-short-description mb--20">
-                                    {{ product.short_description|truncatechars:300 }}
-                                </p>
-                                <div class="my-5 py-5 product-price-wrapper mb--25">
-                                    <span class="money text-success">{{ product.price|intcomma:False|translate_number }} {% trans '$' %}</span>
-                                    <span class="price-separator">-</span>
-                                    <span class="money old-price text-danger">۲۱۰,۰۰۰ تومان</span>
-                                </div>
-                                <div class="product-action d-flex align-items-sm-center align-content-center mb--30">
-                                    <form action="{% url 'cart:cart_add' product.id %}" method="POST">
-                                        {% csrf_token %}
-                                        <div class="quantity-wrapper d-flex justify-content-start">
-                                            <div class="quantity">
-                                                <input type="number" class="quantity-input" name="quantity" id="qty" value="1" min="1" max="30">
-                                            </div>
-                                            <button type="submit" class="btn btn-small btn-bg-red btn-color-white btn-hover-2">
-                                                {% trans 'Add to Cart' %}
-                                            </button>
-                                        </div>
-                                    </form>
-{#                                    <div class="quantity-wrapper d-flex justify-content-start">#}
-{#                                        <div class="quantity">#}
-{#                                            <input type="number" class="quantity-input" name="qty" id="qty" value="1" min="1">#}
-{#                                        </div>#}
-{#                                    </div>#}
-{#                                    <button type="button" class="btn btn-small btn-bg-red btn-color-white btn-hover-2" onclick="window.location.href='cart.html'">#}
-{#                                        {% trans 'Add to Cart' %}#}
-{#                                    </button>#}
-                                </div>
-                                <div class="product-footer-meta mt-5 pt-5">
-                                    <p><span class="m-0">{% trans 'Categories' %}:</span>
-                                        <a href="shop.html">لباس</a>,
-                                        <a href="shop.html">تابستانی</a>,
-                                        <a href="shop.html">گرم</a>,
-                                        <a href="shop.html">زنانه</a>
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row justify-content-center">
-                        <div class="col-12">
-                            <div class="product-data-tab tab-style-3">
-                                <div class="nav nav-tabs product-data-tab__head" id="product-tab" role="tablist">
-                                    <a class="m-0 product-data-tab__link nav-link active" id="nav-description-tab" data-toggle="tab" href="#nav-description" role="tab" aria-selected="true">
-                                        <span>{% trans 'Product Description' %}</span>
-                                    </a>
-                                    <a class="m-0 product-data-tab__link nav-link" id="nav-info-tab" data-toggle="tab" href="#nav-info" role="tab" aria-selected="true">
-                                        <span>ویژگی ها</span>
-                                    </a>
-                                    <a class="m-0 product-data-tab__link nav-link" id="nav-reviews-tab" data-toggle="tab" href="#nav-reviews" role="tab" aria-selected="true">
-                                        <span>نظرات ({{ product.comments.all|only_active_comments|length }})</span>
-                                    </a>
-                                </div>
-                                <div class="tab-content product-data-tab__content" id="product-tabContent">
-                                    <div class="tab-pane fade show active" id="nav-description" role="tabpanel" aria-labelledby="nav-description-tab">
-                                        <div class="product-description text-justify">
-                                            <p>{{ product.description|safe }}</p>
-                                        </div>
-                                    </div>
-                                    <div class="tab-pane text-right" id="nav-info" role="tabpanel" aria-labelledby="nav-info-tab">
-                                        <div class="table-content table-responsive">
-                                            <table class="table shop_attributes">
-                                                <tbody>
-                                                    <tr>
-                                                        <th>وزن</th>
-                                                        <td>۴۳۰ گرم</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <th>سایز</th>
-                                                        <td>XL</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <th>رنگ</th>
-                                                        <td>
-                                                            <a href="shop-sidebar.html">مشکی</a>,
-                                                            <a href="shop-sidebar.html">سبز</a>,
-                                                            <a href="shop-sidebar.html">قرمز</a>,
-                                                            <a href="shop-sidebar.html">نارنجی</a>,
-                                                        </td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                    <div class="tab-pane fade" id="nav-reviews" role="tabpanel" aria-labelledby="nav-reviews-tab">
-                                        <div class="product-reviews">
-                                            <h3 class="review__title">{{ product.comments.all|only_active_comments|length }} نظر برای {{ product.title }}</h3>
-                                            <ul class="review__list">
-                                                {% for comment in product.comments.all|only_active_comments %}
-                                                    <li class="review__item">
-                                                        <div class="review__container">
-                                                            <div class="review__text">
-                                                                <div class="d-flex flex-sm-row flex-row">
-                                                                    <img src="{% static 'img/others/comment-1.jpg' %}" alt="Review Avatar" class="review__avatar p-3">
-                                                                    <div>
-                                                                        <div class="review__meta" dir="ltr">
-                                                                            <span class="review__published-date">{{ comment.datetime_created|to_jalali:'%Y %B %d'|translate_number }}</span>
-                                                                            <span class="review__dash">-</span>
-                                                                            <strong class="review__author px-4">{{ comment.author.username }}</strong>
-                                                                        </div>
-                                                                        <div class="product-rating">
-                                                                            <div class="m-0 star-rating star-five">
-                                                                                <span>Rated <strong class="rating">{{ product.stars }}</strong> out of 5</span>
-                                                                            </div>
-                                                                        </div>
-                                                                        <p class="review__description text-right px-4 pt-2">
-                                                                            {{ comment.body }}
-                                                                        </p>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </li>
-                                                {% endfor %}
-                                            </ul>
-                                            <div class="review-form-wrapper">
-                                                <div class="row">
-                                                    <div class="border-top py-5 w-100"></div>
-                                                    <div class="col-lg-8 m-auto">
-                                                        <br>
-                                                        {% if user.is_authenticated %}
-                                                            <span class="reply-title pull-right">
-                                                                {% trans 'Write your comment' %}
-                                                            </span>
-                                                            <br>
-                                                            <form action="{% url 'comment_create' product.id %}" method="POST">
-                                                                {% csrf_token %}
-                                                                {{ comment_form|crispy }}
-                                                                <input type="submit" value="{% trans 'Submit' %}">
-                                                            </form>
-                                                        {% else %}
-                                                            <p>
-                                                                {% trans 'To write your comment please ' %}
-                                                                <a href="{% url 'account_login' %}">{% trans 'Login' %}</a></p>
-                                                        {% endif %}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<section class="page-hero page-hero--compact">
+    <div class="container">
+        <div class="page-hero-card page-hero-card--compact">
+            <nav class="breadcrumb" aria-label="مسیر صفحه">
+                <a href="{% url 'home' %}">خانه</a>
+                <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                <a href="{% url 'product_list' %}">فروشگاه</a>
+                <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                <a href="{% url 'product_list' %}?category={{ product.category_slug }}">{{ product.category_name }}</a>
+                <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                <span>{{ product.title }}</span>
+            </nav>
         </div>
-        <!-- Main Content Wrapper End -->
-
-        <!-- Search form Popup Start -->
-        <div class="searchform__popup" id="searchForm">
-            <a href="#" class="btn-close"><i class="flaticon flaticon-cross"></i></a>
-            <div class="searchform__body">
-                <p>Start typing and press Enter to search</p>
-                <form class="searchform">
-                    <input type="text" name="popup-search" id="popup-search" class="searchform__input" placeholder="Search Entire Store...">
-                    <button type="submit" class="searchform__submit"><i class="flaticon flaticon-magnifying-glass-icon"></i></button>
-                </form>
-            </div>
-        </div>
-        <!-- Search form Popup End -->
-
-        {% include 'cart/cart_sidebar.html' %}
-
-        <!-- Global Overlay Start -->
-        <div class="ShoppingYar-global-overlay"></div>
-        <!-- Global Overlay End -->
-
-        <!-- Qicuk View Modal Start -->
-        <div class="modal fade product-modal" id="productModal" tabindex="-1" role="dialog" aria-hidden="true">
-          <div class="modal-dialog" role="document">
-            <div class="modal-content">
-              <div class="modal-body">
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                  <span aria-hidden="true"><i class="flaticon flaticon-cross"></i></span>
-                </button>
-                <div class="row">
-                    <div class="col-lg-6">
-                        <div class="ShoppingYar-element-carousel nav-vertical-center"
-                        data-slick-options='{
-                            "slidesToShow": 1,
-                            "slidesToScroll": 1,
-                            "arrows": true,
-                            "prevArrow": {"buttonClass": "slick-btn slick-prev", "iconClass": "fa fa-angle-double-left" },
-                            "nextArrow": {"buttonClass": "slick-btn slick-next", "iconClass": "fa fa-angle-double-right" }
-                        }'
-                        >
-                            <div class="product-image">
-                                <div class="product-image--holder">
-                                    <a href="product-details.html">
-                                        <img src="assets/img/products/prod-9-1.jpg" alt="Product Image" class="primary-image">
-                                    </a>
-                                </div>
-                                <span class="product-badge sale">sale</span>
-                            </div>
-                            <div class="product-image">
-                                <div class="product-image--holder">
-                                    <a href="product-details.html">
-                                        <img src="assets/img/products/prod-9-1.jpg" alt="Product Image" class="primary-image">
-                                    </a>
-                                </div>
-                                <span class="product-badge sale">sale</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-lg-6">
-                        <div class="modal-box product-summary">
-                            <div class="product-navigation text-right mb--20">
-                                <a href="#" class="prev"><i class="fa fa-angle-double-left"></i></a>
-                                <a href="#" class="next"><i class="fa fa-angle-double-right"></i></a>
-                            </div>
-                            <div class="product-rating d-flex mb--20">
-                                <div class="star-rating star-three">
-                                    <span>Rated <strong class="rating">5.00</strong> out of 5</span>
-                                </div>
-                            </div>
-                            <h3 class="product-title mb--20">لباس تابستانی</h3>
-                            <p class="product-short-description mb--25">Donec accumsan auctor iaculis. Sed suscipit arcu ligula, at egestas magna molestie a. Proin ac ex maximus, ultrices justo eget, sodales orci. Aliquam egestas libero ac turpis pharetra, in vehicula lacus scelerisque. Vestibulum ut sem laoreet, feugiat tellus at, hendrerit arcu.</p>
-                            <div class="product-price-wrapper mb--25">
-                                <span class="money">$200.00</span>
-                                <span class="price-separator">-</span>
-                                <span class="money">$400.00</span>
-                            </div>
-                            <form action="#" class="variation-form mb--30">
-                                <div class="product-color-variations d-flex align-items-center mb--20">
-                                    <p class="variation-label">Color:</p>
-                                    <div class="product-color-variation variation-wrapper">
-                                        <div class="variation">
-                                            <a class="product-color-variation-btn red selected" data-toggle="tooltip" data-placement="top" title="Red">
-                                                <span class="product-color-variation-label">Red</span>
-                                            </a>
-                                        </div>
-                                        <div class="variation">
-                                            <a class="product-color-variation-btn black" data-toggle="tooltip" data-placement="top" title="Black">
-                                                <span class="product-color-variation-label">Black</span>
-                                            </a>
-                                        </div>
-                                        <div class="variation">
-                                            <a class="product-color-variation-btn pink" data-toggle="tooltip" data-placement="top" title="Pink">
-                                                <span class="product-color-variation-label">Pink</span>
-                                            </a>
-                                        </div>
-                                        <div class="variation">
-                                            <a class="product-color-variation-btn blue" data-toggle="tooltip" data-placement="top" title="Blue">
-                                                <span class="product-color-variation-label">Blue</span>
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="product-size-variations d-flex align-items-center mb--15">
-                                    <p class="variation-label">Size:</p>
-                                    <div class="product-size-variation variation-wrapper">
-                                        <div class="variation">
-                                            <a class="product-size-variation-btn selected" data-toggle="tooltip" data-placement="top" title="S">
-                                                <span class="product-size-variation-label">S</span>
-                                            </a>
-                                        </div>
-                                        <div class="variation">
-                                            <a class="product-size-variation-btn" data-toggle="tooltip" data-placement="top" title="M">
-                                                <span class="product-size-variation-label">M</span>
-                                            </a>
-                                        </div>
-                                        <div class="variation">
-                                            <a class="product-size-variation-btn" data-toggle="tooltip" data-placement="top" title="L">
-                                                <span class="product-size-variation-label">L</span>
-                                            </a>
-                                        </div>
-                                        <div class="variation">
-                                            <a class="product-size-variation-btn" data-toggle="tooltip" data-placement="top" title="XL">
-                                                <span class="product-size-variation-label">XL</span>
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-                                <a href="" class="reset_variations">Clear</a>
-                            </form>
-                            <div class="product-action d-flex flex-sm-row flex-column align-items-sm-center align-items-start mb--30">
-                                <div class="quantity-wrapper d-flex align-items-center mr--30 mr-xs--0 mb-xs--30">
-                                    <label class="quantity-label" for="quick-qty">Quantity:</label>
-                                    <div class="quantity">
-                                        <input type="number" class="quantity-input" name="qty" id="quick-qty" value="1" min="1">
-                                    </div>
-                                </div>
-                                <button type="button" class="btn btn-small btn-bg-red btn-color-white btn-hover-2" onclick="window.location.href='cart.html'">
-                                    Add To Cart
-                                </button>
-                            </div>
-                            <div class="product-footer-meta">
-                                <p><span>Category:</span>
-                                    <a href="shop.html">Full Sweater</a>,
-                                    <a href="shop.html">SweatShirt</a>,
-                                    <a href="shop.html">Jacket</a>,
-                                    <a href="shop.html">Blazer</a>
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <!-- Qicuk View Modal End -->
     </div>
-    <!-- Main Wrapper End -->
+</section>
+
+<section class="section-space section-space--top-sm">
+    <div class="container">
+        <div class="product-detail-layout">
+            <div class="product-gallery">
+                <div class="product-gallery-main">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.title }}">
+                    {% else %}
+                        <span class="product-placeholder product-placeholder--lg" aria-hidden="true">✦</span>
+                    {% endif %}
+                    <div class="product-badges">
+                        {% if product.discount_percent %}
+                            <span class="badge badge-sale">٪{{ product.discount_percent|translate_number }} تخفیف</span>
+                        {% endif %}
+                        {% if product.is_new %}
+                            <span class="badge badge-new">جدید</span>
+                        {% endif %}
+                    </div>
+                    <button type="button" class="icon-btn wishlist-btn product-gallery-wishlist" data-wishlist-toggle="{{ product.id }}" aria-label="افزودن {{ product.title }} به علاقه‌مندی‌ها" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                    </button>
+                </div>
+                <div class="gallery-perks">
+                    <span class="perk">
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/></svg>
+                        اصالت و کیفیت تضمینی
+                    </span>
+                    <span class="perk">
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/></svg>
+                        ارسال سریع و مطمئن
+                    </span>
+                </div>
+            </div>
+
+            <div class="product-info-panel">
+                <div class="detail-top-row">
+                    <a class="product-category-chip" href="{% url 'product_list' %}?category={{ product.category_slug }}">{{ product.category_name }}</a>
+                    <span class="availability-chip">
+                        <span class="pulse-dot" aria-hidden="true"></span>
+                        {% if product.active %}موجود و آماده ارسال{% else %}ناموجود{% endif %}
+                    </span>
+                </div>
+
+                <h1 class="product-detail-title">{{ product.title }}</h1>
+
+                <div class="detail-rating">
+                    <span class="stars stars--lg" style="--rating:{{ product.rating }}" aria-hidden="true"></span>
+                    <strong>{{ product.rating_display|translate_number }}</strong>
+                    <span class="text-muted">({{ product.rating_count|translate_number }} دیدگاه)</span>
+                </div>
+
+                <div class="detail-price-block">
+                    <span class="price-current">{{ product.price|intcomma:False|translate_number }} <span class="currency">{% trans '$' %}</span></span>
+                    {% if product.old_price %}
+                        <del class="price-old">{{ product.old_price|intcomma:False|translate_number }} {% trans '$' %}</del>
+                        <span class="discount-pill">٪{{ product.discount_percent|translate_number }} تخفیف</span>
+                    {% endif %}
+                </div>
+
+                <p class="product-short-desc">{{ product.short_description|default:"این محصول با کیفیت منتخب و آماده سفارش در کدیار شاپ موجود است." }}</p>
+
+                <div class="meta-chips">
+                    <span class="meta-chip">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>
+                        پرداخت امن آنلاین
+                    </span>
+                    <span class="meta-chip">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12l4 4L19 6"/></svg>
+                        بررسی‌شده توسط کدیار
+                    </span>
+                    <span class="meta-chip">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>
+                        پشتیبانی سریع سفارش
+                    </span>
+                </div>
+
+                <form action="{% url 'cart:cart_add' product.id %}" method="post" class="detail-purchase-form">
+                    {% csrf_token %}
+                    <div class="purchase-row">
+                        <div class="qty-stepper" data-qty>
+                            <button type="button" data-qty-step="-1" aria-label="کاهش تعداد">−</button>
+                            <input type="number" name="quantity" id="qty" value="1" min="1" max="30" aria-label="تعداد">
+                            <button type="button" data-qty-step="1" aria-label="افزایش تعداد">+</button>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 002 1.6h7.9a2 2 0 002-1.6L21 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="17.5" cy="20" r="1.2"/></svg>
+                            {% trans 'Add to Cart' %}
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-lg wishlist-btn" data-wishlist-toggle="{{ product.id }}" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                            <span data-wishlist-label>علاقه‌مندی</span>
+                        </button>
+                    </div>
+                </form>
+
+                <div class="product-perks">
+                    <div class="perk">
+                        <span class="perk-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/></svg>
+                        </span>
+                        <div><strong>ارسال مطمئن</strong><span>بسته‌بندی ایمن سفارش</span></div>
+                    </div>
+                    <div class="perk">
+                        <span class="perk-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+                        </span>
+                        <div><strong>خرید مطمئن</strong><span>پرداخت امن از طریق درگاه</span></div>
+                    </div>
+                    <div class="perk">
+                        <span class="perk-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a4 4 0 01-4 4H8l-5 3V7a4 4 0 014-4h10a4 4 0 014 4z"/></svg>
+                        </span>
+                        <div><strong>پشتیبانی سریع</strong><span>پاسخ‌گویی در مسیر سفارش</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-tabs">
+            <div class="tab-buttons" role="tablist">
+                <button type="button" class="tab-btn active" data-tab-target="desc" role="tab" aria-selected="true">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>
+                    توضیحات محصول
+                </button>
+                <button type="button" class="tab-btn" data-tab-target="info" role="tab" aria-selected="false">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>
+                    ویژگی‌ها
+                </button>
+                <button type="button" class="tab-btn" data-tab-target="reviews" role="tab" aria-selected="false">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a4 4 0 01-4 4H8l-5 3V7a4 4 0 014-4h10a4 4 0 014 4z"/></svg>
+                    نظرات ({{ product.comments.all|only_active_comments|length|translate_number }})
+                </button>
+            </div>
+
+            <div class="tab-panel active" data-tab-panel="desc">
+                <div class="rich-text">{{ product.description|safe }}</div>
+            </div>
+
+            <div class="tab-panel" data-tab-panel="info">
+                <div class="info-rows">
+                    <div class="info-row"><span>وضعیت</span><strong>{% if product.active %}موجود و آماده ارسال{% else %}ناموجود{% endif %}</strong></div>
+                    <div class="info-row"><span>دسته‌بندی</span><strong><a href="{% url 'product_list' %}?category={{ product.category_slug }}">{{ product.category_name }}</a></strong></div>
+                    <div class="info-row"><span>کد محصول</span><strong>{{ product.id|translate_number }}</strong></div>
+                    <div class="info-row"><span>امتیاز کاربران</span><strong>{{ product.rating_display|translate_number }} از ۵</strong></div>
+                    <div class="info-row info-row--total"><span>قیمت</span><strong>{{ product.price|intcomma:False|translate_number }} {% trans '$' %}</strong></div>
+                </div>
+            </div>
+
+            <div class="tab-panel" data-tab-panel="reviews">
+                <div class="review-list">
+                    {% for comment in product.comments.all|only_active_comments %}
+                        <div class="review-item">
+                            <div class="review-head">
+                                <span class="review-avatar" aria-hidden="true">{% firstof comment.author.first_name comment.author.username comment.author.email|slice:':1' %}</span>
+                                <div class="review-meta">
+                                    <strong>{% firstof comment.author.get_full_name comment.author.username comment.author.email %}</strong>
+                                    <span>{{ comment.datetime_created|to_jalali:'%Y %B %d'|translate_number }}</span>
+                                </div>
+                                <span class="stars" style="--rating:{{ comment.stars }}" aria-label="امتیاز {{ comment.stars|translate_number }} از ۵"></span>
+                            </div>
+                            <p class="review-body">{{ comment.body }}</p>
+                        </div>
+                    {% empty %}
+                        <div class="empty-inline">
+                            <strong>هنوز نظری ثبت نشده است.</strong>
+                            <span class="text-muted">اولین نفری باشید که تجربه خود از این محصول را به اشتراک می‌گذارد.</span>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="comment-section">
+                    <h3>{% trans 'Write your comment' %}</h3>
+                    {% if user.is_authenticated %}
+                        <form action="{% url 'comment_create' product.id %}" method="post" class="comment-form">
+                            {% csrf_token %}
+                            <div class="form-grid">
+                                <div class="form-group full">
+                                    <label class="form-label" for="id_body">متن دیدگاه</label>
+                                    <textarea name="body" id="id_body" class="form-textarea" rows="4" placeholder="تجربه خود از این محصول را بنویسید..." required>{{ comment_form.body.value|default_if_none:'' }}</textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="id_stars">امتیاز شما</label>
+                                    <select name="stars" id="id_stars" class="form-select" required>
+                                        <option value="5">★★★★★ عالی</option>
+                                        <option value="4">★★★★ خوب</option>
+                                        <option value="3">★★★ متوسط</option>
+                                        <option value="2">★★ ضعیف</option>
+                                        <option value="1">★ خیلی ضعیف</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                {% trans 'Submit' %}
+                                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4L21 3z"/></svg>
+                            </button>
+                        </form>
+                    {% else %}
+                        <div class="login-prompt">
+                            <span>برای ثبت دیدگاه ابتدا وارد حساب کاربری خود شوید.</span>
+                            <a class="btn btn-primary btn-sm" href="{% url 'account_login' %}?next={{ request.path|urlencode }}">
+                                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg>
+                                {% trans 'Login' %}
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {% if related_products %}
+            <section class="related-section">
+                <div class="section-head">
+                    <div>
+                        <span class="section-eyebrow">پیشنهاد برای شما</span>
+                        <h2 class="section-title">محصولات مرتبط</h2>
+                        <p class="section-subtitle">محصولات مشابهی که ممکن است به سلیقه شما نزدیک باشد.</p>
+                    </div>
+                    <a class="btn btn-secondary btn-sm" href="{% url 'product_list' %}?category={{ product.category_slug }}">
+                        مشاهده همه
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                    </a>
+                </div>
+                <div class="products-grid">
+                    {% for product in related_products %}
+                        {% include 'products/_product_card.html' with product=product %}
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+    </div>
+</section>
 {% endblock %}

@@ -1,13 +1,19 @@
-{% load i18n %}
-
-<div class="breadcrumb-area bg-color ptb--90" data-bg-color="#f6f6f6">
+﻿{% load i18n %}
+<section class="page-hero">
     <div class="container">
-        <div class="row">
-            <div class="col-12">
-                <div class="d-flex justify-content-between align-items-center flex-sm-row flex-column">
-                    <h1 class="page-title">{{ header_name }}</h1>
-                </div>
+        <div class="page-hero-card">
+            <div>
+                <nav class="breadcrumb" aria-label="مسیر صفحه">
+                    <a href="{% url 'home' %}">خانه</a>
+                    <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                    <span>{{ header_name }}</span>
+                </nav>
+                <h1>{{ header_name }}</h1>
             </div>
+            <a class="btn btn-secondary btn-sm" href="{% url 'product_list' %}">
+                مشاهده همه محصولات
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+            </a>
         </div>
     </div>
-</div>
+</section>

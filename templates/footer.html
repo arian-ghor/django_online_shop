@@ -1,29 +1,72 @@
-{% load static %}
-
-<!-- Footer Start-->
-<footer class="footer">
-    <div class="footer-top bg-color ptb--50" data-bg-color="#f6f6f6">
-        <div class="container">
-            <div class="row justify-content-center">
-                <div class="col-lg-9 text-center">
-                    <div class="footer-widget mb--50">
-                        <div class="textwidget">
-                            <img src="{% static 'img/codingyar_logo.png' %}" alt="Logo">
-                        </div>
-                    </div>
-                    <div class="footer-widget mb--50 pb--1">
-                        <ul class="footer-menu">
-                            <li><a href="">درباره ما</a></li>
-                            <li><a href="">قوانین و مقررات</a></li>
-                            <li><a href="">تماس با ما</a></li>
-                        </ul>
-                    </div>
-                    <div class="footer-widget">
-                        Codingyar.com © | all rights reserved
+﻿{% load i18n persian_translation_tags %}
+<footer class="site-footer">
+    <div class="container">
+        <div class="footer-shell">
+            <div class="footer-grid">
+                <div class="footer-brand-col">
+                    <a class="brand" href="{% url 'home' %}">
+                        <span class="brand-mark" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6L20.5 9l-4.4 4.2 1.1 6-5.2-2.9L6.8 19l1.1-6L3.5 9l5.9-.4L12 3z"/></svg>
+                        </span>
+                        <span class="brand-text">کدیار شاپ<small>خرید آرام، انتخاب مطمئن</small></span>
+                    </a>
+                    <p class="footer-text">کدیار شاپ یک تجربه خرید آنلاین آرام، شفاف و مطمئن است؛ از انتخاب محصول تا تحویل سفارش، همه‌چیز ساده و دلپذیر طراحی شده تا فقط روی انتخاب خودتان تمرکز کنید.</p>
+                    <div class="footer-trust">
+                        <span class="trust-pill">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+                            پرداخت امن
+                        </span>
+                        <span class="trust-pill">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/></svg>
+                            ارسال مطمئن
+                        </span>
                     </div>
                 </div>
+
+                <div class="footer-col">
+                    <h4 class="footer-title">دسترسی سریع</h4>
+                    <div class="footer-links">
+                        <a href="{% url 'home' %}">خانه</a>
+                        <a href="{% url 'product_list' %}">فروشگاه</a>
+                        <a href="{% url 'product_list' %}?discount=1">پیشنهادهای ویژه</a>
+                        <a href="{% url 'aboutus' %}">درباره ما</a>
+                        <a href="{% url 'cart:cart_detail' %}">سبد خرید</a>
+                    </div>
+                </div>
+
+                <div class="footer-col">
+                    <h4 class="footer-title">دسته‌بندی‌ها</h4>
+                    <div class="footer-links">
+                        {% for category in nav_categories %}
+                            <a href="{% url 'product_list' %}?category={{ category.slug }}">{{ category.name }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="footer-col">
+                    <h4 class="footer-title">حساب کاربری</h4>
+                    <div class="footer-links">
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'user_dashboard' %}">داشبورد من</a>
+                            <a href="{% url 'user_profile' %}">پروفایل</a>
+                            <a href="{% url 'order_list' %}">سفارش‌های من</a>
+                            <a href="{% url 'wishlist' %}">علاقه‌مندی‌ها</a>
+                            <a href="{% url 'user_sessions' %}">نشست‌های فعال</a>
+                            <a href="{% url 'account_logout' %}">خروج از حساب</a>
+                        {% else %}
+                            <a href="{% url 'account_login' %}">ورود به حساب</a>
+                            <a href="{% url 'account_signup' %}">ثبت‌نام</a>
+                            <a href="{% url 'wishlist' %}">علاقه‌مندی‌ها</a>
+                            <a href="{% url 'cart:cart_detail' %}">سبد خرید</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <span>© {% now "Y" %} کدیار شاپ — همه حقوق محفوظ است.</span>
+                <span>طراحی‌شده با سبک Neumorphism | Soft UI</span>
             </div>
         </div>
     </div>
 </footer>
-<!-- Footer End-->
